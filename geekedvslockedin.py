@@ -1,12 +1,26 @@
 import requests
+# import tkinter as tk
+# from PIL import Image, ImageTk
+# from io import BytesIO
 '''
-import tkinter as tk
-
 root = tk.Tk()
-root.title("test")
-root.geometry("500x500")
-label = tk.Label(root, text = "okkkkk what is up bro lol my name is tkinter and stuff like that or whatever 2018 if i dont get seen imma drink some bleach")
-label.place(x = 0, y = 40)
+root.geometry("500x600")
+
+games = search_games()
+
+if games and "cover" in games[0]:
+    image_id = games[0]["cover"]["image_id"]
+    img_url = get_image_url(image_id)
+
+    photo = load_image_from_url(img_url)
+
+    label_img = tk.Label(root, image=photo)
+    label_img.image = photo  # prevent garbage collection
+    label_img.pack()
+
+    label_text = tk.Label(root, text=games[0]["name"], wraplength=400)
+    label_text.pack()
+
 root.mainloop()
 '''
 
@@ -41,12 +55,23 @@ def search_games(access_token):
     }
 
     # IGDB uses a query language in the body
-    body = 'search "Fear And Hunger"; fields name, rating, summary; limit 5;'
+    body = 'search "Fear And Hunger"; fields name, summary, cover.image_id; limit 1;'
 
     response = requests.post(url, headers=headers, data=body)
 
     return response.json()
 
+'''
+def get_image_url(image_id):
+    return f"https://images.igdb.com/igdb/image/upload/t_cover_big/{image_id}.jpg"
+
+def load_image_from_url(url):
+    response = requests.get(url)
+    img_data = response.content
+
+    image = Image.open(BytesIO(img_data))
+    return ImageTk.PhotoImage(image)
+'''
 games = search_games(access_token)
 
 for game in games:
